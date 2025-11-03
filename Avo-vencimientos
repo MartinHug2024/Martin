@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Vencimientos de Proyectos</title>
+
+    <style>
+        :root {
+            --color-principal: #007bff;
+            --color-secundario: #f8f9fa;
+            --color-aviso-amarillo: #ffc107;
+            --color-aviso-rojo: #dc3545;
+            --color-texto: #333;
+            --color-borde: #ccc;
+            --color-exito: #28a745; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--color-secundario);
+            color: var(--color-texto);
+        }
+
+        header, section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header {
+            text-align: center;
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #logo-general-preview {
+            max-width: 150px;
+            max-height: 150px;
+            margin-bottom: 10px;
+            object-fit: contain;
+            border-radius: 5px;
+            border: 1px solid var(--color-borde);
+            cursor: pointer; 
+        }
+
+        h1 {
+            color: var(--color-principal);
+            padding-bottom: 10px;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        #btn-cargar-logo {
+            background: none;
+            border: 1px solid var(--color-principal);
+            color: var(--color-principal);
+            font-size: 1.2em;
+            padding: 5px 10px;
+            border-radius: 5px;
+            line-height: 1;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--color-texto);
+            display: flex; 
+            align-items: center;
+            gap: 15px; 
+        }
+
+        .contador {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+        }
+
+        #contador-vigentes {
+            background-color: var(--color-principal); 
+        }
+
+        #contador-vencidos {
+            background-color: var(--color-aviso-rojo); 
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="date"],
+        input[type="text"],
+        input[type="file"],
+        select { 
+            width: calc(100% - 22px);
+            padding: 10px;
+            border: 1px solid var(--color-borde);
+            border-radius: 4px;
+        }
+        
+        select {
+             width: 100%; 
+        }
+
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        #btn-siguiente, #btn-guardar, #btn-actualizar {
+            background-color: var(--color-principal);
+            color: white;
+            transition: background-color 0.2s;
+        }
+        
+        #btn-cancelar-edicion {
+            background-color: #6c757d; 
+            color: white;
+        }
+
+        #btn-siguiente:hover, #btn-guardar:hover, #btn-actualizar:hover {
+            background-color: #0056b3;
+        }
+        
+
+        #logo-preview {
+            max-width: 80px; 
+            max-height: 80px;
+            margin-top: 10px;
+            border: 1px solid var(--color-borde);
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        /* --- Dashboard y Controles --- */
+        .controles-dashboard {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end; 
+            margin-bottom: 15px;
+        }
+
+        .buscador {
+            flex-grow: 1;
+        }
+        
+        .control-ordenamiento {
+            width: 30%; 
+            min-width: 200px;
+        }
+        
+        .control-filtro-empresa { /* NUEVO ESTILO PARA EL FILTRO DESPLEGABLE */
+            width: 30%; 
+            min-width: 200px;
+        }
+
+
+        .buscador input {
+            margin-bottom: 0; 
+        }
+        
+        #lista-proyectos {
+            list-style: none;
+            padding: 0;
+        }
+
+        .proyecto-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            background-color: var(--color-secundario);
+            border-left: 5px solid var(--color-principal);
+            cursor: pointer; 
+            transition: background-color 0.1s;
+        }
+
+        .proyecto-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .proyecto-info {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .proyecto-logo-mini { 
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            border-radius: 3px;
+            border: 1px solid #eee;
+        }
+
+        .proyecto-nombre-info { 
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .proyecto-nombre {
+            font-weight: bold;
+        }
+        
+        .proyecto-empresa {
+            font-size: 0.8em;
+            color: var(--color-principal);
+        }
+
+        .proyecto-vencimiento {
+            font-size: 0.9em;
+            color: #666;
+            margin-left: 15px;
+        }
+        
+        .aviso {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .aviso-alerta {
+            background-color: var(--color-aviso-amarillo);
+            color: #856404; 
+        }
+        
+        .aviso-critico {
+            background-color: var(--color-aviso-rojo);
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        @media (max-width: 1024px) {
+            .controles-dashboard {
+                flex-wrap: wrap; 
+                align-items: stretch;
+            }
+            .control-ordenamiento, 
+            .control-filtro-empresa, 
+            .buscador {
+                width: 100%;
+                min-width: auto;
+            }
+            .control-ordenamiento {
+                 order: -2; 
+            }
+            .control-filtro-empresa {
+                 order: -1; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <input type="file" id="input-logo-general" accept="image/*" class="hidden">
+            <img id="logo-general-preview" src="#" alt="Logo General" class="hidden">
+            
+            <h1>
+                Administrador de Vencimientos de Obra
+                <button type="button" id="btn-cargar-logo" title="Cargar Logo General">📷</button>
+            </h1>
+        </div>
+    </header>
+
+    <main>
+        
+        <section id="formulario-agregar">
+            <h2 id="titulo-formulario">➕ Agregar Nuevo Proyecto</h2>
+            <form id="form-proyecto">
+                
+                <input type="hidden" id="proyecto-id-edicion" value="">
+
+                <div class="form-group">
+                    <label for="fecha-vencimiento">📅 1. Fecha de Vencimiento:</label>
+                    <input type="date" id="fecha-vencimiento" name="fecha-vencimiento" required>
+                </div>
+                
+                <button type="button" id="btn-siguiente">Siguiente ➡️</button>
+                
+                <div id="detalles-proyecto" class="hidden">
+                    <p>
+                        **2. Ingrese los detalles del proyecto:**
+                    </p>
+
+                    
+                    <div class="form-group">
+                        <label for="logo-proyecto">🖼️ Logo del Proyecto (Opcional):</label>
+                        <input type="file" id="logo-proyecto" name="logo-proyecto" accept="image/*">
+                        <img id="logo-preview" src="#" alt="Previsualización del logo" class="hidden">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nombre-proyecto">🏷️ Nombre del Proyecto / Obra:</label>
+                        <input type="text" id="nombre-proyecto" name="nombre-proyecto" placeholder="Ej: Edificio 'El Sol'" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nombre-empresa">🏢 Empresa / Cliente:</label>
+                        <input type="text" id="nombre-empresa" name="nombre-empresa" placeholder="Ej: Constructora Delta" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="direccion-proyecto">🗺️ Dirección / Ubicación:</label>
+                        <input type="text" id="direccion-proyecto" name="direccion-proyecto" placeholder="Ej: Av. Principal 123">
+                    </div>
+                    
+                    <div id="controles-guardar">
+                        <button type="submit" id="btn-guardar">💾 Guardar Proyecto</button>
+                        <button type="submit" id="btn-actualizar" class="hidden">🔄 Actualizar Proyecto</button>
+                        <button type="button" id="btn-cancelar-edicion" class="hidden">❌ Cancelar Edición</button>
+                    </div>
+
+                </div>
+                
+            </form>
+        </section>
+
+        <hr>
+
+        <section id="dashboard-proyectos">
+            <h2>
+                📋 Proyectos
+                <span id="contador-vigentes" class="contador">Vigentes: 0</span>
+                <span id="contador-vencidos" class="contador">Vencidos: 0</span>
+            </h2>
+            
+            <div class="controles-dashboard">
+                
+                <div class="control-ordenamiento">
+                    <label for="selector-orden">🔀 **Ordenar por:**</label>
+                    <select id="selector-orden">
+                        <option value="vencimiento-asc">Fecha de Vencimiento (Más Próximo)</option>
+                        <option value="vencimiento-desc">Fecha de Vencimiento (Más Lejano)</option>
+                        <option value="nombre-asc">Nombre (A-Z)</option>
+                        <option value="nombre-desc">Nombre (Z-A)</option>
+                        <option value="id-desc">Fecha de Creación (Más Reciente)</option>
+                    </select>
+                </div>
+
+                <div class="control-filtro-empresa">
+                    <label for="filtro-empresa">🏭 **Filtrar por Empresa:**</label>
+                    <select id="filtro-empresa">
+                        <option value="">Todas las Empresas</option>
+                        </select>
+                </div>
+                <div class="buscador">
+                    <label for="buscador-input">🔍 **Buscador Dinámico** (Nombre, Dirección, **Empresa**):</label>
+                    <input type="text" id="buscador-input" placeholder="Escriba para filtrar instantáneamente...">
+                </div>
+                
+            </div>
+            
+          
+
+            <ul id="lista-proyectos">
+                <li style="text-align: center; color: #666;">Aún no hay proyectos cargados.</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <script>
+        // Array para almacenar todos los proyectos
+        let proyectos = [];
+        const STORAGE_KEY = 'proyectosData';
+        const LOGO_GENERAL_KEY = 'logoGeneralData';
+        let criterioOrdenActual = 'vencimiento-asc'; 
+
+        // Referencias a elementos del DOM
+        const formProyecto = document.getElementById('form-proyecto');
+        const listaProyectos = document.getElementById('lista-proyectos');
+        const btnSiguiente = document.getElementById('btn-siguiente');
+        const detallesProyecto = document.getElementById('detalles-proyecto');
+        const inputBuscador = document.getElementById('buscador-input');
+        const contadorVigentes = document.getElementById('contador-vigentes');
+        const contadorVencidos = document.getElementById('contador-vencidos');
+        const inputLogoProyecto = document.getElementById('logo-proyecto');
+        const logoPreview = document.getElementById('logo-preview');
+        const proyectoIdEdicion = document.getElementById('proyecto-id-edicion');
+        const btnGuardar = document.getElementById('btn-guardar');
+        const btnActualizar = document.getElementById('btn-actualizar');
+        const btnCancelarEdicion = document.getElementById('btn-cancelar-edicion');
+        const tituloFormulario = document.getElementById('titulo-formulario');
+        const btnDescargarExcel = document.getElementById('btn-descargar-excel');
+        const selectorOrden = document.getElementById('selector-orden');
+        // Input de Empresa
+        const inputNombreEmpresa = document.getElementById('nombre-empresa');
+        
+        const btnCargarLogoGeneral = document.getElementById('btn-cargar-logo');
+        const inputLogoGeneral = document.getElementById('input-logo-general');
+        const logoGeneralPreview = document.getElementById('logo-general-preview');
+        
+        // CAMBIO 2: Nueva Referencia al selector de filtro por empresa
+        const filtroEmpresa = document.getElementById('filtro-empresa'); 
+
+
+        // --- Funciones de Persistencia y Carga ---
+
+        function cargarProyectos() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                proyectos = JSON.parse(data);
+            }
+            const logo = localStorage.getItem(LOGO_GENERAL_KEY);
+            if (logo) {
+                mostrarLogoGeneral(logo);
+            }
+        }
+
+        function guardarProyectos() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(proyectos));
+            // CAMBIO 3: Recargar el filtro de empresas cada vez que se guarda un proyecto
+            cargarFiltroEmpresas(); 
+        }
+        
+        function guardarLogoGeneral(logoBase64) {
+            localStorage.setItem(LOGO_GENERAL_KEY, logoBase64);
+            mostrarLogoGeneral(logoBase64);
+        }
+        
+        function eliminarLogoGeneral() {
+            localStorage.removeItem(LOGO_GENERAL_KEY);
+            logoGeneralPreview.src = '#';
+            logoGeneralPreview.classList.add('hidden');
+            btnCargarLogoGeneral.classList.remove('hidden'); 
+        }
+        
+        function mostrarLogoGeneral(logoBase64) {
+            if (logoBase64) {
+                logoGeneralPreview.src = logoBase64;
+                logoGeneralPreview.classList.remove('hidden');
+                btnCargarLogoGeneral.classList.add('hidden'); 
+            }
+        }
+        
+
+        // --- Lógica de Descarga a Excel (.xls) ---
+
+        function obtenerEstadoVencimiento(fechaVencimientoStr) {
+            const aviso = obtenerAviso(fechaVencimientoStr);
+            
+            if (aviso.estado === 'vencido') {
+                return aviso.texto.replace(/🔴|🚨/g, '').trim(); 
+            }
+            
+            const hoy = new Date();
+            const vencimiento = new Date(fechaVencimientoStr);
+            vencimiento.setHours(0, 0, 0, 0); 
+            hoy.setHours(0, 0, 0, 0);
+            const diffTime = vencimiento.getTime() - hoy.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays <= 15) {
+                return `Alerta: Vence en ${diffDays} día(s)`;
+            }
+
+            return `Vigente (Faltan ${diffDays} día(s))`;
+        }
+        
+        function descargarExcel() {
+            if (proyectos.length === 0) {
+                alert("No hay proyectos para descargar.");
+                return;
+            }
+
+            const DELIMITER = ',';
+            let csvContent = "\uFEFF"; 
+            
+            // ENCABEZADOS: Se añade la columna "Empresa"
+            const headers = ["ID", "Nombre del Proyecto", "Empresa", "Direccion", "Fecha de Vencimiento", "Estado de Vencimiento"];
+            csvContent += headers.join(DELIMITER) + "\r\n";
+
+            // DATOS: Se añade el campo proyecto.empresa
+            proyectos.forEach(proyecto => {
+                const estado = obtenerEstadoVencimiento(proyecto.vencimiento);
+                
+                const limpiarTexto = (texto) => `"${(texto || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+
+                const row = [
+                    proyecto.id, 
+                    limpiarTexto(proyecto.nombre), 
+                    limpiarTexto(proyecto.empresa), // <-- Nuevo campo Empresa
+                    limpiarTexto(proyecto.direccion), 
+                    proyecto.vencimiento, 
+                    limpiarTexto(estado)
+                ];
+                csvContent += row.join(DELIMITER) + "\r\n";
+            });
+
+            const encodedUri = encodeURI("data:text/csv;charset=utf-8," + csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            
+            link.setAttribute("download", "Proyectos_Vencimientos_" + new Date().toISOString().slice(0, 10) + ".xls"); 
+            document.body.appendChild(link); 
+            link.click(); 
+            document.body.removeChild(link);
+            
+            alert("Descarga a Excel completada. Ahora incluye la columna 'Empresa'.");
+        }
+
+
+        // --- Lógica de Ordenamiento ---
+
+        function ordenarProyectos(criterio) {
+            criterioOrdenActual = criterio;
+            
+            proyectos.sort((a, b) => {
+                const [tipo, direccion] = criterio.split('-');
+
+                if (tipo === 'vencimiento') {
+                    const fechaA = new Date(a.vencimiento).getTime();
+                    const fechaB = new Date(b.vencimiento).getTime();
+                    
+                    if (direccion === 'asc') return fechaA - fechaB;
+                    if (direccion === 'desc') return fechaB - fechaA;
+                } 
+                
+                if (tipo === 'nombre') {
+                    const nombreA = a.nombre.toLowerCase();
+                    const nombreB = b.nombre.toLowerCase();
+                    
+                    if (direccion === 'asc') {
+                        if (nombreA < nombreB) return -1;
+                        if (nombreA > nombreB) return 1;
+                    } else { // desc
+                        if (nombreA < nombreB) return 1;
+                        if (nombreA > nombreB) return -1;
+                    }
+                }
+
+                if (tipo === 'id') {
+                    return direccion === 'desc' ? b.id - a.id : a.id - b.id;
+                }
+                
+                return 0;
+            });
+            
+            filtrarProyectos();
+        }
+
+        // --- Lógica de CRUD y Formulario ---
+
+        function limpiarFormulario() {
+            formProyecto.reset();
+            detallesProyecto.classList.add('hidden');
+            btnSiguiente.classList.remove('hidden');
+            logoPreview.src = '#'; 
+            logoPreview.classList.add('hidden'); 
+
+            proyectoIdEdicion.value = '';
+            btnGuardar.classList.remove('hidden');
+            btnActualizar.classList.add('hidden');
+            btnCancelarEdicion.classList.add('hidden');
+            tituloFormulario.textContent = '➕ Agregar Nuevo Proyecto';
+        
